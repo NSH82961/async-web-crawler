@@ -32,7 +32,6 @@ class AsyncCrawler:
         self._semaphore = asyncio.Semaphore(max_concurrent)
         self._session: aiohttp.ClientSession | None = None
 
-
     async def __aenter__(self) -> "AsyncCrawler":
         return self
 
@@ -55,7 +54,6 @@ class AsyncCrawler:
             )
         return self._session
 
-
     async def fetch_url(self, url: str) -> str:
         """Загрузить одну страницу. При ошибке вернуть пустую строку."""
         async with self._semaphore:
@@ -77,7 +75,6 @@ class AsyncCrawler:
                 return text
         return ""
 
-
     async def fetch_urls(self, urls: list[str]) -> dict[str, str]:
         """Загрузить список URL конкурентно.
 
@@ -90,14 +87,12 @@ class AsyncCrawler:
             for url, page in zip(unique_urls, pages)
             if url not in self.errors
         }
-    
-    
+
     def _save_error(self, url: str, reason: str) -> None:
         """Запомнить причину ошибки и записать её в лог."""
         self.errors[url] = reason
         logger.warning("Ошибка: %s: %s", url, reason)
-    
-    
+
     async def close(self) -> None:
         """Закрыть сессию и все её соединения."""
         if self._session is not None:
