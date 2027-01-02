@@ -21,7 +21,7 @@ class SemaphoreManager:
     @asynccontextmanager
     async def limit(self, url: str) -> AsyncIterator[None]:
         """Дождаться разрешения на запрос и вернуть его после работы."""
-        domain = self._get_domain(url)
+        domain = self.get_domain(url)
         # Сначала очередь к сайту, потом общая: ожидая медленный сайт,
         # мы не занимаем общие места.
         async with self._domains[domain], self._global:
@@ -37,7 +37,8 @@ class SemaphoreManager:
         return {"active": sum(by_domain.values()), "by_domain": by_domain}
 
     @staticmethod
-    def _get_domain(url: str) -> str:
+    def get_domain(url: str) -> str:
+        """Вернуть имя сайта из адреса."""        
         try:
             return urlparse(url).hostname or ""
         except ValueError:  # некорректный адрес, ошибку обработает загрузка
