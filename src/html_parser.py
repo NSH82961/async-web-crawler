@@ -43,6 +43,8 @@ class HTMLParser:
             return None
         if parts.scheme not in ("http", "https") or not parts.hostname:
             return None  # mailto:, tel:, javascript: и подобное
+        if not parts.path:  # site.com и site.com/ это одна страница
+            return parts._replace(path="/").geturl()        
         return url
 
     def extract_text(self, soup: BeautifulSoup, selector: str | None = None) -> str:
