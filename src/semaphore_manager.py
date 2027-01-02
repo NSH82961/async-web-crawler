@@ -42,4 +42,3 @@ class SemaphoreManager:
             return urlparse(url).hostname or ""
         except ValueError:  # некорректный адрес, ошибку обработает загрузка
             return ""
-        

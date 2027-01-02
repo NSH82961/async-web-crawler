@@ -18,6 +18,15 @@
 - битый HTML не останавливает программу: возвращается то, что удалось извлечь;
 - метод `AsyncCrawler.fetch_and_parse` загружает и разбирает страницу одним вызовом.
 
+
+**День 3. Обход сайтов** (`AsyncCrawler.crawl`)
+
+- `src/crawler_queue.py`: очередь адресов с приоритетами и без повторов;
+- `src/semaphore_manager.py`: лимит запросов общий и на каждый сайт;
+- `src/url_filter.py`: фильтр ссылок по сайту и регулярным выражениям;
+- ограничение глубины (`max_depth`) и числа страниц (`max_pages`);
+- прогресс и скорость обхода в логе.
+
 ## Установка (Windows, PowerShell)
 
 Нужен Python 3.10 или новее.
@@ -33,6 +42,7 @@ python -m pip install -r requirements.txt
 ```powershell
 python src/demo_day1.py
 python src/demo_day2.py
+python src/demo_day3.py
 ```
 
 Нужен интернет. Ошибки в выводе (404 и несуществующий сайт) сделаны намеренно.

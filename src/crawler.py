@@ -27,8 +27,8 @@ class AsyncCrawler:
         connect_timeout: float = 5,
         read_timeout: float = 10,
         parser: HTMLParser | None = None,
-        max_per_domain: int = 5,      
-        max_depth: int = 2,          
+        max_per_domain: int = 5,
+        max_depth: int = 2,
     ) -> None:
         if max_concurrent < 1:
             raise ValueError("max_concurrent должен быть не меньше 1")
@@ -45,7 +45,7 @@ class AsyncCrawler:
         self.semaphores = SemaphoreManager(max_concurrent, max_per_domain)
         self._session: aiohttp.ClientSession | None = None
         self.max_depth = max_depth
-        self._reset_state()        
+        self._reset_state()
 
     async def __aenter__(self) -> "AsyncCrawler":
         return self
@@ -211,8 +211,8 @@ class AsyncCrawler:
         self.processed_urls: dict[str, dict] = {}
         self.queue = CrawlerQueue(max_urls=max_pages)
         self._depths: dict[str, int] = {}
-        self._started_at = time.perf_counter()  
-   
+        self._started_at = time.perf_counter()
+
     def _save_error(self, url: str, reason: str) -> None:
         """Запомнить причину ошибки и записать её в лог."""
         self.errors[url] = reason
