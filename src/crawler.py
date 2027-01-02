@@ -21,7 +21,6 @@ class AsyncCrawler:
         connect_timeout: float = 5,
         read_timeout: float = 10,
         parser: HTMLParser | None = None,
-
     ) -> None:
         if max_concurrent < 1:
             raise ValueError("max_concurrent должен быть не меньше 1")

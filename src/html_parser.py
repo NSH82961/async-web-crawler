@@ -2,7 +2,6 @@
 
 import asyncio
 import logging
-import logging
 from urllib.parse import urldefrag, urljoin, urlparse
 
 from bs4 import BeautifulSoup
