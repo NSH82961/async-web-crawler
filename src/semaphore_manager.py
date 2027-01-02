@@ -38,7 +38,7 @@ class SemaphoreManager:
 
     @staticmethod
     def get_domain(url: str) -> str:
-        """Вернуть имя сайта из адреса."""        
+        """Вернуть имя сайта из адреса."""
         try:
             return urlparse(url).hostname or ""
         except ValueError:  # некорректный адрес, ошибку обработает загрузка

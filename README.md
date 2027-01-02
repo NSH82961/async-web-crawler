@@ -27,6 +27,14 @@
 - ограничение глубины (`max_depth`) и числа страниц (`max_pages`);
 - прогресс и скорость обхода в логе.
 
+
+**День 4. Вежливость**
+
+- `src/rate_limiter.py`: скорость запросов, `min_delay`, `jitter` и растущая пауза после ошибок;
+- `src/robots_parser.py`: правила `robots.txt`, включая `Crawl-delay`, загружаются один раз на сайт;
+- запрещённые адреса не запрашиваются и попадают в `blocked_urls`;
+- всё настраивается в `AsyncCrawler`: `requests_per_second`, `respect_robots`, `user_agent` и другие.
+
 ## Установка (Windows, PowerShell)
 
 Нужен Python 3.10 или новее.
@@ -43,6 +51,7 @@ python -m pip install -r requirements.txt
 python src/demo_day1.py
 python src/demo_day2.py
 python src/demo_day3.py
+python src/demo_day4.py
 ```
 
 Нужен интернет. Ошибки в выводе (404 и несуществующий сайт) сделаны намеренно.
