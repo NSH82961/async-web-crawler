@@ -8,6 +8,7 @@ import aiohttp
 import certifi
 
 from html_parser import HTMLParser
+from semaphore_manager import SemaphoreManager
 
 logger = logging.getLogger(__name__)
 
@@ -21,6 +22,7 @@ class AsyncCrawler:
         connect_timeout: float = 5,
         read_timeout: float = 10,
         parser: HTMLParser | None = None,
+        max_per_domain: int = 5,        
     ) -> None:
         if max_concurrent < 1:
             raise ValueError("max_concurrent должен быть не меньше 1")
@@ -34,7 +36,7 @@ class AsyncCrawler:
             connect=connect_timeout,  # ожидание соединения
             sock_read=read_timeout,  # ожидание очередной порции данных
         )
-        self._semaphore = asyncio.Semaphore(max_concurrent)
+        self.semaphores = SemaphoreManager(max_concurrent, max_per_domain)
         self._session: aiohttp.ClientSession | None = None
 
     async def __aenter__(self) -> "AsyncCrawler":
@@ -61,7 +63,7 @@ class AsyncCrawler:
 
     async def fetch_url(self, url: str) -> str:
         """Загрузить одну страницу. При ошибке вернуть пустую строку."""
-        async with self._semaphore:
+        async with self.semaphores.limit(url):
             logger.info("Начало загрузки: %s", url)
             self.errors.pop(url, None)  # забываем ошибку прошлой попытки
             try:
