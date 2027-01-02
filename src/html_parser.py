@@ -23,7 +23,7 @@ class HTMLParser:
         site = urlparse(base_url).hostname
         links = []
         for tag in soup.find_all("a", href=True):
-            link = self._make_absolute(base_url, tag["href"])
+            link = self.make_absolute(base_url, tag["href"])
             if link is None:
                 continue
             if self.internal_only and urlparse(link).hostname != site:
@@ -32,7 +32,7 @@ class HTMLParser:
         return list(dict.fromkeys(links))  # убираем повторы
 
     @staticmethod
-    def _make_absolute(base_url: str, link: str) -> str | None:
+    def make_absolute(base_url: str, link: str) -> str | None:
         """Сделать ссылку абсолютной. Для непригодной ссылки вернуть None."""
         try:
             url = urldefrag(urljoin(base_url, link.strip())).url
@@ -70,7 +70,7 @@ class HTMLParser:
         """Вернуть картинки: абсолютный адрес и описание."""
         images = []
         for tag in soup.find_all("img", src=True):
-            src = self._make_absolute(base_url, tag["src"])
+            src = self.make_absolute(base_url, tag["src"])
             if src is not None:
                 images.append({"src": src, "alt": tag.get("alt", "")})
         return images
