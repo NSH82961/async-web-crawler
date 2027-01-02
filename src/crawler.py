@@ -104,8 +104,8 @@ class AsyncCrawler:
         # Относительные ссылки считаем от адреса, куда нас перенаправил сайт.
         page = await self.parser.parse_html(html, self._final_urls.get(url, url))
         page["url"] = url
-        return page    
-    
+        return page
+
     def _save_error(self, url: str, reason: str) -> None:
         """Запомнить причину ошибки и записать её в лог."""
         self.errors[url] = reason

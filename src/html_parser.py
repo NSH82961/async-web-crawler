@@ -44,7 +44,7 @@ class HTMLParser:
         if parts.scheme not in ("http", "https") or not parts.hostname:
             return None  # mailto:, tel:, javascript: и подобное
         if not parts.path:  # site.com и site.com/ это одна страница
-            return parts._replace(path="/").geturl()        
+            return parts._replace(path="/").geturl()
         return url
 
     def extract_text(self, soup: BeautifulSoup, selector: str | None = None) -> str:
@@ -104,7 +104,7 @@ class HTMLParser:
                 ],
             }
             for tag in soup.find_all(["ul", "ol"])
-        ]    
+        ]
 
     async def parse_html(self, html: str, url: str) -> dict:
         """Разобрать HTML в отдельном потоке, не останавливая загрузки."""
@@ -149,4 +149,4 @@ class HTMLParser:
                 logger.warning("Не удалось извлечь %s из %s: %r", name, url, error)
 
         result["title"] = result["metadata"].get("title", "")
-        return result    
+        return result
