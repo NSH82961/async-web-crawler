@@ -7,6 +7,8 @@ import ssl
 import aiohttp
 import certifi
 
+from html_parser import HTMLParser
+
 logger = logging.getLogger(__name__)
 
 
@@ -18,12 +20,16 @@ class AsyncCrawler:
         max_concurrent: int = 10,
         connect_timeout: float = 5,
         read_timeout: float = 10,
+        parser: HTMLParser | None = None,
+
     ) -> None:
         if max_concurrent < 1:
             raise ValueError("max_concurrent должен быть не меньше 1")
 
         self.max_concurrent = max_concurrent
         self.errors: dict[str, str] = {}
+        self.parser = parser or HTMLParser()
+        self._final_urls: dict[str, str] = {}  # адреса после перенаправлений
         self._timeout = aiohttp.ClientTimeout(
             total=None,  # общее время не ограничиваем, только этапы ниже
             connect=connect_timeout,  # ожидание соединения
@@ -63,6 +69,7 @@ class AsyncCrawler:
                 async with self._get_session().get(url) as response:
                     response.raise_for_status()  # 4xx и 5xx -> исключение
                     text = await response.text(errors="replace")
+                    self._final_urls[url] = str(response.url)
             # Порядок важен: от частных ошибок к общей ClientError.
             except aiohttp.ClientResponseError as error:
                 self._save_error(url, f"HTTP {error.status}")
@@ -88,6 +95,17 @@ class AsyncCrawler:
             if url not in self.errors
         }
 
+    async def fetch_and_parse(self, url: str) -> dict:
+        """Загрузить страницу и извлечь из неё данные.
+
+        Если загрузка не удалась, поля будут пустыми, а причина в errors.
+        """
+        html = await self.fetch_url(url)
+        # Относительные ссылки считаем от адреса, куда нас перенаправил сайт.
+        page = await self.parser.parse_html(html, self._final_urls.get(url, url))
+        page["url"] = url
+        return page    
+    
     def _save_error(self, url: str, reason: str) -> None:
         """Запомнить причину ошибки и записать её в лог."""
         self.errors[url] = reason
